@@ -198,7 +198,7 @@ async function savePdf(id){
  var pe=$("#pe");pe.hidden=true;
  try{
   var dl=window.claude&&await claude.use("downloads");
-  if(!dl){pe.textContent="СКАЧИВАНИЕ НЕДОСТУПНО В ЭТОМ ОКНЕ. ОТКРОЙ САЙТ В БРАУЗЕРЕ.";pe.hidden=false;return}
+  
   await document.fonts.ready;
   var c=await html2canvas($("#dos"),{backgroundColor:"#000",scale:2,useCORS:true});
   var pdf=new jspdf.jsPDF({unit:"pt",format:"a4"}),W=pdf.internal.pageSize.getWidth(),H=pdf.internal.pageSize.getHeight(),k=W/c.width,ph=Math.floor(H/k);
@@ -206,7 +206,9 @@ async function savePdf(id){
    var s=document.createElement("canvas");s.width=c.width;s.height=Math.min(ph,c.height-y);
    var x=s.getContext("2d");x.fillStyle="#000";x.fillRect(0,0,s.width,s.height);x.drawImage(c,0,y,c.width,s.height,0,0,c.width,s.height);
    if(i)pdf.addPage();pdf.setFillColor(0,0,0);pdf.rect(0,0,W,H,"F");pdf.addImage(s.toDataURL("image/jpeg",.92),"JPEG",0,0,W,s.height*k)}
-  await dl.save({filename:"ProjectZero-"+id+".pdf",data:pdf.output("blob")});
+  var bl=pdf.output("blob"),fn="ProjectZero-"+id+".pdf";
+  if(dl)await dl.save({filename:fn,data:bl});
+  else{var a=document.createElement("a");a.href=URL.createObjectURL(bl);a.download=fn;document.body.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(a.href)},4000)}
  }catch(e){if(e&&e.code=="declined")return;pe.textContent="НЕ УДАЛОСЬ СОХРАНИТЬ PDF. ПОПРОБУЙ ЕЩЁ РАЗ.";pe.hidden=false}}
 show("random");
 </script>
